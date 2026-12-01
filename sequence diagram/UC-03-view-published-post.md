@@ -5,29 +5,27 @@ sequenceDiagram
     actor User as Користувач
     participant UI as ForumUI
     participant PostService as PostService
-    participant TopicRepository as TopicRepository
     participant PostRepository as PostRepository
     participant PhotoRepository as PhotoRepository
 
-    User->>UI: openPostInTopic("Захід сонця")
+    User->>UI: openPost("Захід сонця")
     activate UI
-    UI->>PostService: getPublishedPostByTopicTitle(title)
+    UI->>PostService: getPost(postId)
     activate PostService
-    PostService->>TopicRepository: findTopicByTitle(title)
-    activate TopicRepository
-    TopicRepository-->>PostService: topicFound(topic_id)
-    deactivate TopicRepository
-    PostService->>PostRepository: findPublishedPostByTopicId(topic_id)
+    PostService->>PostRepository: findPostById(postId)
     activate PostRepository
-    PostRepository-->>PostService: postFound(post, post_id)
+    PostRepository-->>PostService: postFound(post)
     deactivate PostRepository
     alt Допис знайдено та опубліковано
-        PostService->>PhotoRepository: findPhotosByPostId(post_id)
+        PostService->>PhotoRepository: findPhotosByPostId(postId)
         activate PhotoRepository
         PhotoRepository-->>PostService: photosList
         deactivate PhotoRepository
+        loop Для кожної фотографії допису
+            PostService->>PostService: mapPhotoMetadata(photo)
+        end
         PostService-->>UI: postDetails(post, photosList)
-    else Розширення моделі: допис не знайдено або не опубліковано
+    else Допис не знайдено або не опубліковано
         PostService-->>UI: postUnavailable()
     end
     deactivate PostService

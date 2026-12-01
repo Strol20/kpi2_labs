@@ -6,53 +6,43 @@ sequenceDiagram
     participant UI as ForumUI
     participant PostService as PostService
     participant TagService as TagService
-    participant TopicRepository as TopicRepository
     participant PostRepository as PostRepository
     participant TagRepository as TagRepository
+    participant PostTagRepository as PostTagRepository
 
-    Photographer->>UI: createTopicAndPost("Захід сонця")
+    Photographer->>UI: createPost("Захід сонця")
     Photographer->>UI: addTags(["пейзаж", "захід сонця"])
     Photographer->>UI: publishPost()
     activate UI
-    UI->>PostService: publishPost(topicData, postData, tags)
+    UI->>PostService: publishPost(postData, tags)
     activate PostService
-    PostService->>TopicRepository: saveTopic(title, content, author_id)
-    activate TopicRepository
-    TopicRepository-->>PostService: topicSaved(topic_id)
-    deactivate TopicRepository
-    PostService->>PostRepository: savePost(topic_id, author_id, text, status="draft")
+    PostService->>PostRepository: savePost(postData)
     activate PostRepository
-    PostRepository-->>PostService: postSaved(post_id)
+    PostRepository-->>PostService: postSaved(postId)
     deactivate PostRepository
     loop Для кожного тегу
-        PostService->>TagService: getOrCreateTag(tag_name)
+        PostService->>TagService: getOrCreateTag(tagName)
         activate TagService
-        TagService->>TagRepository: findTagByName(tag_name)
+        TagService->>TagRepository: findTagByName(tagName)
         activate TagRepository
         TagRepository-->>TagService: tagLookupResult(tag)
         deactivate TagRepository
-        alt Розширення моделі: тег уже існує
-            TagService-->>PostService: existingTag(tag_id)
-        else Розширення моделі: тег потрібно створити
-            TagService->>TagRepository: saveTag(name)
+        alt Тег уже існує
+            TagService-->>PostService: existingTag(tagId)
+        else Тег ще не існує
+            TagService->>TagRepository: saveTag(tagName)
             activate TagRepository
-            TagRepository-->>TagService: tagCreated(tag_id)
+            TagRepository-->>TagService: tagCreated(tagId)
             deactivate TagRepository
-            TagService-->>PostService: newTag(tag_id)
+            TagService-->>PostService: newTag(tagId)
         end
-        PostService->>TagService: linkTagToPost(post_id, tag_id)
-        TagService->>TagRepository: linkTagToPost(post_id, tag_id)
-        activate TagRepository
-        TagRepository-->>TagService: tagLinked()
-        deactivate TagRepository
-        TagService-->>PostService: tagLinked()
         deactivate TagService
+        PostService->>PostTagRepository: linkTagToPost(postId, tagId)
+        activate PostTagRepository
+        PostTagRepository-->>PostService: tagLinked()
+        deactivate PostTagRepository
     end
-    PostService->>PostRepository: markPostPublished(post_id)
-    activate PostRepository
-    PostRepository-->>PostService: postPublished()
-    deactivate PostRepository
-    PostService-->>UI: postPublishedWithTags(post_id)
+    PostService-->>UI: postPublishedWithTags(postId)
     deactivate PostService
     UI-->>Photographer: showPublishedPost()
     deactivate UI

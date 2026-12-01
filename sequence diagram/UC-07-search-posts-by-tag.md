@@ -5,45 +5,41 @@ sequenceDiagram
     autonumber
     actor User as Користувач
     participant UI as ForumUI
-    participant TagService as TagService
-    participant PostService as PostService
+    participant SearchService as PostSearchService
     participant TagRepository as TagRepository
+    participant PostTagRepository as PostTagRepository
     participant PostRepository as PostRepository
 
     User->>UI: enterTag("пейзаж")
     User->>UI: searchPostsByTag()
     activate UI
-    UI->>TagService: findPostsByTag(name)
-    activate TagService
-    TagService->>TagRepository: findTagByName(name)
+    UI->>SearchService: findPostsByTag("пейзаж")
+    activate SearchService
+    SearchService->>TagRepository: findTagByName("пейзаж")
     activate TagRepository
-    TagRepository-->>TagService: tagLookupResult(tag_id)
+    TagRepository-->>SearchService: tagLookupResult(tag)
     deactivate TagRepository
     alt Тег знайдено
-        TagService->>PostService: findPublishedPostsByTag(tag_id)
-        activate PostService
-        PostService->>TagRepository: findPostIdsByTagId(tag_id)
-        activate TagRepository
-        TagRepository-->>PostService: post_ids
-        deactivate TagRepository
-        PostService->>PostRepository: findPublishedPostsByIds(post_ids)
+        SearchService->>PostTagRepository: findPostIdsByTagId(tagId)
+        activate PostTagRepository
+        PostTagRepository-->>SearchService: postIds
+        deactivate PostTagRepository
+        SearchService->>PostRepository: findPublishedPostsByIds(postIds)
         activate PostRepository
-        PostRepository-->>PostService: matchingPosts
+        PostRepository-->>SearchService: matchingPosts
         deactivate PostRepository
         alt Знайдено дописи
             loop Для кожного знайденого допису
-                PostService->>PostService: addPostToResults(post)
+                SearchService->>SearchService: addPostToResults(post)
             end
-            PostService-->>TagService: searchResults(matchingPosts)
-        else Розширення моделі: дописів із цим тегом немає
-            PostService-->>TagService: searchResults([])
+            SearchService-->>UI: searchResults(matchingPosts)
+        else Дописів із цим тегом немає
+            SearchService-->>UI: emptySearchResults()
         end
-        deactivate PostService
-        TagService-->>UI: searchResults(results)
-    else Розширення моделі: тег не знайдено
-        TagService-->>UI: emptySearchResults()
+    else Тег не знайдено
+        SearchService-->>UI: emptySearchResults()
     end
-    deactivate TagService
+    deactivate SearchService
     UI-->>User: displaySearchResults()
     deactivate UI
 ```

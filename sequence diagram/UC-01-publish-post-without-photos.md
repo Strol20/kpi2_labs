@@ -5,29 +5,21 @@ sequenceDiagram
     actor Photographer as Фотограф
     participant UI as ForumUI
     participant PostService as PostService
-    participant TopicRepository as TopicRepository
     participant PostRepository as PostRepository
 
-    Photographer->>UI: createTopicAndPost("Моя перша зйомка")
-    Photographer->>UI: publishPost()
+    Photographer->>UI: createPost()
     activate UI
-    UI->>PostService: publishPost(topicData, postData)
+    UI->>PostService: publishPost(title, text, authorId)
     activate PostService
     PostService->>PostService: validatePost()
-    alt Дані коректні
-        PostService->>TopicRepository: saveTopic(title, content, author_id)
-        activate TopicRepository
-        TopicRepository-->>PostService: topicSaved(topic_id)
-        deactivate TopicRepository
-        PostService->>PostRepository: savePost(topic_id, author_id, text, status="draft")
+    alt Дані допису коректні
+        PostService->>PostRepository: savePost(post)
         activate PostRepository
-        PostRepository-->>PostService: postSaved(post_id)
-        PostService->>PostRepository: markPostPublished(post_id)
-        PostRepository-->>PostService: postPublished()
+        PostRepository-->>PostService: postSaved(postId)
         deactivate PostRepository
-        PostService-->>UI: publicationSucceeded(post_id)
-    else Розширення моделі: дані некоректні
-        PostService-->>UI: publicationRejected(validation_errors)
+        PostService-->>UI: publicationSucceeded(postId)
+    else Дані допису некоректні
+        PostService-->>UI: publicationRejected(validationErrors)
     end
     deactivate PostService
     UI-->>Photographer: showPublicationResult()
