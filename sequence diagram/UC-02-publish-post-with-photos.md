@@ -1,12 +1,12 @@
-# UC-02 - Публікація допису з фотографіями
+# UC-02a - Публікація допису з фотографіями
 ```mermaid
 sequenceDiagram
     autonumber
     actor Photographer as Фотограф
     participant UI as ForumUI
     participant PostService as PostService
-    participant ImageStorage as ImageStorageService
     participant PostRepository as PostRepository
+    participant ImageStorage as ImageStorageService
     participant PhotoRepository as PhotoRepository
 
     Photographer->>UI: createPost("Захід сонця")
@@ -15,7 +15,9 @@ sequenceDiagram
     activate UI
     UI->>PostService: publishPost(postData, photos)
     activate PostService
-    PostService->>PostService: validatePost()
+    PostService->>PostService: validatePost(postData)
+    PostService->>PostService: validatePhotos(photos)
+
     PostService->>PostRepository: savePost(postData)
     activate PostRepository
     PostRepository-->>PostService: postSaved(postId)
@@ -24,23 +26,20 @@ sequenceDiagram
     loop Для кожної прикріпленої фотографії
         PostService->>ImageStorage: uploadPhoto(photoFile)
         activate ImageStorage
-        alt Фотографію збережено
-            ImageStorage-->>PostService: returnImageUrl(imageUrl)
-        else Помилка збереження фотографії
-            ImageStorage-->>PostService: uploadFailed(error)
-        end
+        ImageStorage-->>PostService: returnImageUrl(imageUrl)
         deactivate ImageStorage
-        opt Отримано imageUrl
-            PostService->>PhotoRepository: savePhoto(postId, imageUrl, uploaderId)
-            activate PhotoRepository
-            PhotoRepository-->>PostService: photoSaved(photoId)
-            deactivate PhotoRepository
-        end
+
+        PostService->>PhotoRepository: savePhoto(postId, imageUrl, uploaderId)
+        activate PhotoRepository
+        PhotoRepository-->>PostService: photoSaved(photoId)
+        deactivate PhotoRepository
     end
+
     PostService->>PostRepository: markPostPublished(postId)
     activate PostRepository
-    PostRepository-->>PostService: postPublished()
+    PostRepository-->>PostService: postPublished(postId)
     deactivate PostRepository
+
     PostService-->>UI: publicationResult(postId)
     deactivate PostService
     UI-->>Photographer: showPostWithPhotos(postId)
