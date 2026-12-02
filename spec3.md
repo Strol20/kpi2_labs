@@ -74,13 +74,16 @@
 2. Фотограф прикріплює `sunset-1.jpg` та `sunset-2.jpg`.
 3. Фотограф ініціює публікацію.
 4. `ForumUI` передає дані допису та фотографії до `PostService`.
-5. `PostService` зберігає допис через `PostRepository`.
-6. `PostService` передає кожну фотографію до `ImageStorageService`.
-7. `ImageStorageService` зберігає файл і повертає посилання на нього.
-8. `PostService` зберігає метадані фотографії та її зв'язок із дописом через `PhotoRepository`.
-9. Кроки 6–8 повторюються для обох фотографій.
-10. `PostService` повертає результат публікації до `ForumUI`.
-11. `ForumUI` показує фотографу опублікований допис із двома фотографіями.
+5. `PostService` перевіряє дані допису.
+6. `PostService` перевіряє фотографії.
+7. `PostService` зберігає допис через `PostRepository`.
+8. `PostService` передає кожну фотографію до `ImageStorageService`.
+9. `ImageStorageService` зберігає файл і повертає посилання на нього.
+10. `PostService` зберігає метадані фотографії та її зв'язок із дописом через `PhotoRepository`.
+11. Кроки 8-10 повторюються для обох фотографій.
+12. `PostService` позначає допис як опублікований через `PostRepository`.
+13. `PostService` повертає результат публікації до `ForumUI`.
+14. `ForumUI` показує фотографу опублікований допис із двома фотографіями.
 
 **Учасники діаграми:** `Photographer`, `ForumUI`, `PostService`, `PostRepository`, `ImageStorageService`, `PhotoRepository`.
 
