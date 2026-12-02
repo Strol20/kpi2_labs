@@ -14,6 +14,7 @@ rectangle "Форум фотографів" {
   usecase "Додати коментар\nдо допису" as AddComment
   usecase "Переглянути коментарі" as ViewComments
   usecase "Знайти дописи\nза тегом" as SearchByTag
+  usecase "Знайти дописи\nза тегом" as SearchByTag
 }
 
 User -- PublishPost
