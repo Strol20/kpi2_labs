@@ -26,14 +26,16 @@ sequenceDiagram
                 CommentService->>CommentService: prepareCommentView(comment)
             end
             CommentService-->>UI: commentsFound(commentsList)
+            UI-->>User: displayComments()
         else Коментарів поки немає
             CommentService-->>UI: emptyCommentsList()
+            UI-->>User: displayComments()
         end
     else Допис не знайдено
         CommentService-->>UI: postNotFound()
+        UI-->>User: showError()
     end
     deactivate CommentService
-    UI-->>User: displayComments()
     deactivate UI
 ```
 
