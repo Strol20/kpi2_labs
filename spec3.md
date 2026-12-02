@@ -112,11 +112,15 @@
 1. Користувач вводить коментар «Чудове світло!» до допису «Захід сонця».
 2. Користувач надсилає коментар через `ForumUI`.
 3. `ForumUI` передає ідентифікатор допису, автора та текст коментаря до `CommentService`.
-4. `CommentService` зберігає коментар через `CommentRepository`.
-5. `CommentService` повертає результат збереження до `ForumUI`.
-6. `ForumUI` відображає коментар «Чудове світло!» біля допису «Захід сонця».
+4. `CommentService` перевіряє коментар.
+5. `CommentService` перевіряє існування допису через `PostRepository`.
+6. `CommentService` зберігає коментар через `CommentRepository`.
+7. `CommentService` повертає результат збереження до `ForumUI`.
+8. `ForumUI` відображає коментар «Чудове світло!» біля допису «Захід сонця».
 
-**Учасники діаграми:** `User`, `ForumUI`, `CommentService`, `CommentRepository`.
+- 6a. Допис відсутній або текст коментаря некоректний: `CommentService` не зберігає коментар і повертає до `ForumUI` відхилення з причиною; `ForumUI` показує користувачу результат відхилення.
+
+**Учасники діаграми:** `User`, `ForumUI`, `CommentService`, `CommentRepository`, `PostRepository`.
 
 ### UC-05 - Перегляд коментарів до допису
 
