@@ -1,4 +1,4 @@
-# UC-02b - Відмова публікації, якщо фотографію не вдалося зберегти
+# UC-08 - Відхилення публікації, якщо фотографію не вдалося зберегти
 ```mermaid
 sequenceDiagram
     autonumber
@@ -39,3 +39,4 @@ sequenceDiagram
     deactivate PostService
     UI-->>Photographer: showPhotoError(error)
     deactivate UI
+```

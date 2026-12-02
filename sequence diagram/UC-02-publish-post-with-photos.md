@@ -1,4 +1,4 @@
-# UC-02a - Публікація допису з фотографіями
+# UC-02 - Публікація допису з фотографіями
 ```mermaid
 sequenceDiagram
     autonumber
