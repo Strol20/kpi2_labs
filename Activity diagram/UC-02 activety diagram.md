@@ -1,37 +1,38 @@
 ```mermaid
 
 flowchart TD
-flowchart TD
-    S((Початок)) --> A
+
+    star((Початок)) --> clientCreatePost
+
     subgraph Client[Клієнт]
-        A[Створити пост]
-        A --> B[Прикріпити Фото]
-        B --> C[Надіслати пост]
-
-
+        clientCreatePost[Створити пост]
+        clientAttachPhotos[Прикріпити Фото]
+        clientSubmitPost[Надіслати пост]
     end
-    subgraph ForumUI[Інтерфейс]
-        C-- "msg " --> D[publishPost]
+
+subgraph ForumUI[Інтерфейс]
+        uiPublishPost[Публікація поста]
     end
 
     subgraph PostService[Сервіс постів]
-        D --> E[Перевірка посту]
-        E --> F[Перевірка фото]
-
-
+        psValidatePost[Перевірка посту]
+        psValidatePhotos[Перевірка фото]
+        psSendPhost[Надсилає пост на збереження]
+        psSendPhoto[Надсилає фото на збереження]
     end
-    subgraph PostRepository[Репозіторій постів]
-        F --> G[savePost]
-        G --> H[postSaved]
-        H-->I[uploadPhoto]
 
-    end    
-    subgraph PostService[Сервіс постів]
-
-        I-->J[returnImageUrl]
-
-        
+    subgraph PostRepository[Репозиторій постів]
+        postRepoSave[Зберігає пост]
+        postRepoReturnId[Повертає ід поста]
     end
-        
-    end
+clientCreatePost --> clientAttachPhotos
+    clientAttachPhotos --> clientSubmitPost
+    clientSubmitPost -- "publishPost"--> uiPublishPost
+    uiPublishPost --> psValidatePost
+    psValidatePost --> psValidatePhotos
+    psValidatePhotos --> psSendPhost
+    psSendPhost --> postRepoSave
+    postRepoSave --> postRepoReturnId
+    postRepoReturnId --> psSendPhoto
+
 ```
