@@ -13,17 +13,17 @@ flowchart TD
     subgraph ForumUI[Інтерфейс]
         uiPublishPost[Публікація поста]
         uiShowPost[Відображає пост] 
-        uiShowErroPost[Відображає помилку публікації посту] 
+        uiShowErrorPost[Відображає помилку публікації посту] 
     end
 
     subgraph PostService[Сервіс постів]
         psValidatePost[Перевірка посту]
         psValidatePhotos[Перевірка фото]
-        psSendPhost[Надсилає пост на збереження]    
+        psSendPost[Надсилає пост на збереження]    
         psSendPhoto[Надсилає фото на збереження]
         psSendPhotoData[Надсилає метадані фото на збереження]
 
-        psDeletePhost[Просить видалити пост]
+        psDeletePost[Просить видалити пост]
 
         psUploadPhoto{"Ще є незавантажені фото?"}
 
@@ -36,8 +36,8 @@ flowchart TD
         postRepoSave[Зберігає пост]
         postRepoReturnId[Повертає ід поста]
         postMarkPostPublished[Маркерує публікацію опублікованою]
-        phostPublished[Публікує пост]
-        phostDelete[Видаляє пост]
+        postPublished[Публікує пост]
+        postDelete[Видаляє пост]
         postRepoDeleted[Підтвердження видалення]
     end
 
@@ -63,9 +63,9 @@ flowchart TD
     fork --> psValidatePhotos
     psValidatePost --"validatePost(postData)"--> join[" "]
     psValidatePhotos --"validatePhotos(photos)"--> join
-    join --> psSendPhost
+    join --> psSendPost
 
-    psSendPhost --"savePost(postData)"--> postRepoSave
+    psSendPost --"savePost(postData)"--> postRepoSave
     postRepoSave --> postRepoReturnId
     postRepoReturnId --"postSaved(postId)"--> psSendPhoto
 
@@ -83,18 +83,18 @@ flowchart TD
 
     psUploadPhoto --"ні"--> psMarkPostPublished
     psMarkPostPublished --"markPostPublished(postId)"--> postMarkPostPublished
-    postMarkPostPublished --"postPublished(postId)"--> phostPublished
-    phostPublished --> psReturnResult
+    postMarkPostPublished --"postPublished(postId)"--> postPublished
+    postPublished --> psReturnResult
     psReturnResult --"publicationResult(postId)"--> uiShowPost
     uiShowPost --"showPostWithPhotos(postId)"--> clientShowPost
     clientShowPost --> finish((Кінець))
 
     issUploadOk --"ні"--> issUploadError
-    issUploadError --"uploadFailed(error)"--> psDeletePhost
-    psDeletePhost --"deletePost(postId)"--> phostDelete
-    phostDelete --"postDeleted(postId)"--> postRepoDeleted
+    issUploadError --"uploadFailed(Errorr)"--> psDeletePost
+    psDeletePost --"deletePost(postId)"--> postDelete
+    postDelete --"postDeleted(postId)"--> postRepoDeleted
     postRepoDeleted --> psPublishFailed
-    psPublishFailed --"publishFailed(error)"--> uiShowErroPost
-    uiShowErroPost --"showPhotoError(error)"--> clientShowError
+    psPublishFailed --"publishFailed(Errorr)"--> uiShowErrorPost
+    uiShowErrorPost --"showPhotoErrorr(Errorr)"--> clientShowError
     clientShowError --> finish((Кінець))
 ```
