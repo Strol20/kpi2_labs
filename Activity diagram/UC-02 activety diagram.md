@@ -1,0 +1,100 @@
+```mermaid
+
+flowchart TD
+
+    subgraph Client[Клієнт]
+        clientCreatePost[Створити пост]
+        clientAttachPhotos[Прикріпити Фото]
+        clientSubmitPost[Надіслати пост]
+        clientShowPost[Переглядає пост із фото]
+        clientShowError[Бачить помилку публікації]
+    end
+
+    subgraph ForumUI[Інтерфейс]
+        uiPublishPost[Публікація поста]
+        uiShowPost[Відображає пост] 
+        uiShowErrorPost[Відображає помилку публікації посту] 
+    end
+
+    subgraph PostService[Сервіс постів]
+        psValidatePost[Перевірка посту]
+        psValidatePhotos[Перевірка фото]
+        psSendPost[Надсилає пост на збереження]    
+        psSendPhoto[Надсилає фото на збереження]
+        psSendPhotoData[Надсилає метадані фото на збереження]
+
+        psDeletePost[Просить видалити пост]
+
+        psUploadPhoto{"Ще є незавантажені фото?"}
+
+        psMarkPostPublished[Каже що пост опублікований]
+        psReturnResult[Повертає результат публікації]
+        psPublishFailed[Повертає помилку публікації]
+    end
+
+    subgraph PostRepository[Репозиторій постів]
+        postRepoSave[Зберігає пост]
+        postRepoReturnId[Повертає ід поста]
+        postMarkPostPublished[Маркерує публікацію опублікованою]
+        postPublished[Публікує пост]
+        postDelete[Видаляє пост]
+        postRepoDeleted[Підтвердження видалення]
+    end
+
+    subgraph ImageStorageService[Сервіс зберігання фото]
+        issPhotoSave[Зберігає фото]
+        issUploadOk{"Завантаження успішне?"}
+        issPhotoReturnUrl[Повертає посилання фото]
+        issUploadError[Повертає повідомлення про помилку]
+    end
+
+    subgraph PhotoRepository[Репозиторій фото]
+        photoPhotoSave[Зберігає фото]
+        photoPhotoSaved[Повертає ід фото]
+    end
+
+    star((Початок)) --> clientCreatePost
+    clientCreatePost --> clientAttachPhotos
+    clientAttachPhotos --> clientSubmitPost
+    clientSubmitPost -."createPost(title)/attachPhotos(photos)/submitPost()".-> uiPublishPost
+
+    uiPublishPost -."publishPost(postData, photos)".-> fork[" "]
+    fork --> psValidatePost
+    fork --> psValidatePhotos
+    psValidatePost -."validatePost(postData)".-> join[" "]
+    psValidatePhotos -."validatePhotos(photos)".-> join
+    join --> psSendPost
+
+    psSendPost -."savePost(postData)".-> postRepoSave
+    postRepoSave --> postRepoReturnId
+    postRepoReturnId -."postSaved(postId)".-> psSendPhoto
+
+    
+    psSendPhoto -."uploadPhoto(photoFile)".-> issPhotoSave 
+    issPhotoSave  --> issUploadOk
+    issUploadOk -."так".-> issPhotoReturnUrl
+    issPhotoReturnUrl -."returnImageUrl(imageUrl)".-> psSendPhotoData
+
+    psSendPhotoData -."savePhoto(postId, imageUrl, uploaderId)".-> photoPhotoSave
+    photoPhotoSave --> photoPhotoSaved
+    photoPhotoSaved -."photoSaved(photoId)".-> psUploadPhoto
+
+    psUploadPhoto -."так".-> psSendPhoto
+
+    psUploadPhoto -."ні".-> psMarkPostPublished
+    psMarkPostPublished -."markPostPublished(postId)".-> postMarkPostPublished
+    postMarkPostPublished --> postPublished
+    postPublished -."postPublished(postId)".-> psReturnResult
+    psReturnResult -."publicationResult(postId)".-> uiShowPost
+    uiShowPost -."showPostWithPhotos(postId)".-> clientShowPost
+    clientShowPost --> finish((Кінець))
+
+    issUploadOk -."ні".-> issUploadError
+    issUploadError -."uploadFailed(Error)".-> psDeletePost
+    psDeletePost -."deletePost(postId)".-> postDelete
+    postDelete --> postRepoDeleted
+    postRepoDeleted -."postDeleted(postId)".-> psPublishFailed
+    psPublishFailed -."publishFailed(Error)".-> uiShowErrorPost
+    uiShowErrorPost -."showPhotoError(Error)".-> clientShowError
+    clientShowError --> finish((Кінець))
+```
