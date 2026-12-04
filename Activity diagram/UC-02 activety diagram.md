@@ -54,47 +54,47 @@ flowchart TD
     end
 
     star((Початок)) --> clientCreatePost
-    clientCreatePost --"createPost(title)"--> clientAttachPhotos
-    clientAttachPhotos --"attachPhotos(photos)"--> clientSubmitPost
-    clientSubmitPost --"submitPost()"--> uiPublishPost
+    clientCreatePost -."createPost(title)".-> clientAttachPhotos
+    clientAttachPhotos -."attachPhotos(photos)".-> clientSubmitPost
+    clientSubmitPost -."submitPost()".-> uiPublishPost
 
-    uiPublishPost --"publishPost(postData, photos)"--> fork[" "]
+    uiPublishPost -."publishPost(postData, photos)".-> fork[" "]
     fork --> psValidatePost
     fork --> psValidatePhotos
-    psValidatePost --"validatePost(postData)"--> join[" "]
-    psValidatePhotos --"validatePhotos(photos)"--> join
+    psValidatePost -."validatePost(postData)".-> join[" "]
+    psValidatePhotos -."validatePhotos(photos)".-> join
     join --> psSendPost
 
-    psSendPost --"savePost(postData)"--> postRepoSave
+    psSendPost -."savePost(postData)".-> postRepoSave
     postRepoSave --> postRepoReturnId
-    postRepoReturnId --"postSaved(postId)"--> psSendPhoto
+    postRepoReturnId -."postSaved(postId)".-> psSendPhoto
 
     
-    psSendPhoto --"uploadPhoto(photoFile)"--> issPhotoSave 
+    psSendPhoto -."uploadPhoto(photoFile)".-> issPhotoSave 
     issPhotoSave  --> issUploadOk
-    issUploadOk --"так" --> issPhotoReturnUrl
-    issPhotoReturnUrl --"returnImageUrl(imageUrl)" --> psSendPhotoData
+    issUploadOk -."так".-> issPhotoReturnUrl
+    issPhotoReturnUrl -."returnImageUrl(imageUrl)".-> psSendPhotoData
 
-    psSendPhotoData --"savePhoto(postId, imageUrl, uploaderId)"--> photoPhotoSave
+    psSendPhotoData -."savePhoto(postId, imageUrl, uploaderId)".-> photoPhotoSave
     photoPhotoSave --> photoPhotoSaved
-    photoPhotoSaved --"photoSaved(photoId)"--> psUploadPhoto
+    photoPhotoSaved -."photoSaved(photoId)".-> psUploadPhoto
 
-    psUploadPhoto --"так"--> psSendPhoto
+    psUploadPhoto -."так".-> psSendPhoto
 
-    psUploadPhoto --"ні"--> psMarkPostPublished
-    psMarkPostPublished --"markPostPublished(postId)"--> postMarkPostPublished
-    postMarkPostPublished --"postPublished(postId)"--> postPublished
-    postPublished --> psReturnResult
-    psReturnResult --"publicationResult(postId)"--> uiShowPost
-    uiShowPost --"showPostWithPhotos(postId)"--> clientShowPost
+    psUploadPhoto -."ні".-> psMarkPostPublished
+    psMarkPostPublished -."markPostPublished(postId)".-> postMarkPostPublished
+    postMarkPostPublished --> postPublished
+    postPublished -."postPublished(postId)".-> psReturnResult
+    psReturnResult -."publicationResult(postId)".-> uiShowPost
+    uiShowPost -."showPostWithPhotos(postId)".-> clientShowPost
     clientShowPost --> finish((Кінець))
 
-    issUploadOk --"ні"--> issUploadError
-    issUploadError --"uploadFailed(Errorr)"--> psDeletePost
-    psDeletePost --"deletePost(postId)"--> postDelete
-    postDelete --"postDeleted(postId)"--> postRepoDeleted
-    postRepoDeleted --> psPublishFailed
-    psPublishFailed --"publishFailed(Errorr)"--> uiShowErrorPost
-    uiShowErrorPost --"showPhotoErrorr(Errorr)"--> clientShowError
+    issUploadOk -."ні".-> issUploadError
+    issUploadError -."uploadFailed(Error)".-> psDeletePost
+    psDeletePost -."deletePost(postId)".-> postDelete
+    postDelete --> postRepoDeleted
+    postRepoDeleted -."postDeleted(postId)".-> psPublishFailed
+    psPublishFailed -."publishFailed(Error)".-> uiShowErrorPost
+    uiShowErrorPost -."showPhotoError(Error)".-> clientShowError
     clientShowError --> finish((Кінець))
 ```
