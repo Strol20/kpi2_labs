@@ -2,7 +2,6 @@
 
 flowchart TD
 
-    star((Початок)) --> clientCreatePost
 
     subgraph Client[Клієнт]
         clientCreatePost[Створити пост]
@@ -50,17 +49,19 @@ flowchart TD
         photoPhotoSaved[Повертає ід фото]
     end
 
-    clientCreatePost --> clientAttachPhotos
-    clientAttachPhotos --> clientSubmitPost
-    clientSubmitPost -- "publishPost"--> uiPublishPost
+    star((Початок)) --> clientCreatePost
+    clientCreatePost --"createPost"--> clientAttachPhotos
+    clientAttachPhotos --"attachPhotos"--> clientSubmitPost
+    clientSubmitPost -- "submitPost"--> uiPublishPost
 
-    uiPublishPost --> psValidatePost
-    uiPublishPost --> psValidatePhotos
-    psValidatePost -->psSendPhost
-    psValidatePhotos --> psSendPhost
+    uiPublishPost --"publishPost"-->fork[" "]
+    fork --> psValidatePost
+    fork --> psValidatePhotos
+    psValidatePost --"validatePost" -->join[" "]
+    psValidatePhotos -- "validatePhotos"--> join
+    join--> psSendPhost
 
-    psSendPhost --> postRepoSave
-
+    psSendPhost --"savePost"--> postRepoSave
     postRepoSave --> postRepoReturnId
     postRepoReturnId --> psSendPhoto
 
