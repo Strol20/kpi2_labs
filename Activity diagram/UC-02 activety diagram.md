@@ -21,6 +21,7 @@ subgraph ForumUI[Інтерфейс]
         psValidatePhotos[Перевірка фото]
         psSendPhost[Надсилає пост на збереження]    
         psSendPhoto[Надсилає фото на збереження]
+        psSendPhotoData[Надсилає метадані фото на збереження]
 
         psDeletePhost[Просить видалити пост]
 
@@ -42,6 +43,11 @@ subgraph ForumUI[Інтерфейс]
         issPhotoReturnUrl[Повертає посилання фото]
         issUploadError[Повертає повідомлення про помилку]
     end
+    subgraph PhotoRepository[Сервіс зберігання фото]
+        photoPhotoSave[Зберігає фото]
+        photoPhotoSaved[Повертає ід фото]
+    end
+
 clientCreatePost --> clientAttachPhotos
     clientAttachPhotos --> clientSubmitPost
     clientSubmitPost -- "publishPost"--> uiPublishPost
@@ -52,13 +58,19 @@ clientCreatePost --> clientAttachPhotos
     postRepoSave --> postRepoReturnId
     postRepoReturnId --> psSendPhoto
     psSendPhoto --> issUploadOk
+
     issUploadOk -- "так" --> issPhotoSave 
     issPhotoSave --> issPhotoReturnUrl
-    issPhotoReturnUrl --> psMarkPostPublished
+
+    issPhotoReturnUrl --> psSendPhotoData
+    psSendPhotoData --> photoPhotoSave
+    photoPhotoSave --> photoPhotoSaved
+    photoPhotoSaved --> psMarkPostPublished
     psMarkPostPublished --> postMarkPostPublished
     postMarkPostPublished --> phostPublished
     phostPublished --> uiShowPost
     uiShowPost --> finish((Кінець))
+
 
     issUploadOk -- "ні" --> issUploadError
     issUploadError --> psDeletePhost
