@@ -13,15 +13,19 @@ flowchart TD
 subgraph ForumUI[Інтерфейс]
         uiPublishPost[Публікація поста]
         uiShowPost[Відображає пост] 
+        uiShowErroPost[Відображає помилку публікації посту] 
     end
 
     subgraph PostService[Сервіс постів]
         psValidatePost[Перевірка посту]
         psValidatePhotos[Перевірка фото]
-        psSendPhost[Надсилає пост на збереження]
+        psSendPhost[Надсилає пост на збереження]    
         psSendPhoto[Надсилає фото на збереження]
+
+        psDeletePhost[Просить видалити пост]
+
         psMarkPostPublished[Каже що пост опублікований]
-        psPublicationResult[Повертає результат публікації]
+        psPublishFailed[Повертає помилку публікацї]
     end
 
     subgraph PostRepository[Репозиторій постів]
@@ -29,11 +33,14 @@ subgraph ForumUI[Інтерфейс]
         postRepoReturnId[Повертає ід поста]
         postMarkPostPublished[Маркерує публікацію опублікованою]
         phostPublished[Публікує пост]
+        phostDelete[Видаляє пост]
 
     end
     subgraph ImageStorageService[Сервіс зберігання фото]
         issPhotoSave[Зберігає фото]
+        issUploadOk{"Завантаження успішне?"}
         issPhotoReturnUrl[Повертає посилання фото]
+        issUploadError[Повертає повідомлення про помилку]
     end
 clientCreatePost --> clientAttachPhotos
     clientAttachPhotos --> clientSubmitPost
@@ -44,12 +51,19 @@ clientCreatePost --> clientAttachPhotos
     psSendPhost --> postRepoSave
     postRepoSave --> postRepoReturnId
     postRepoReturnId --> psSendPhoto
-    psSendPhoto --> issPhotoSave
+    psSendPhoto --> issUploadOk
+    issUploadOk -- "так" --> issPhotoSave 
     issPhotoSave --> issPhotoReturnUrl
     issPhotoReturnUrl --> psMarkPostPublished
     psMarkPostPublished --> postMarkPostPublished
     postMarkPostPublished --> phostPublished
     phostPublished --> uiShowPost
     uiShowPost --> finish((Кінець))
+
+    issUploadOk -- "ні" --> issUploadError
+    issUploadError --> psDeletePhost
+    psDeletePhost --> phostDelete
+    phostDelete-->psPublishFailed
+    psPublishFailed --> uiShowErroPost
 
 ```
