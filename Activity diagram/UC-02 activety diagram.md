@@ -54,9 +54,9 @@ flowchart TD
     end
 
     star((Початок)) --> clientCreatePost
-    clientCreatePost -."createPost(title)".-> clientAttachPhotos
-    clientAttachPhotos -."attachPhotos(photos)".-> clientSubmitPost
-    clientSubmitPost -."submitPost()".-> uiPublishPost
+    clientCreatePost --> clientAttachPhotos
+    clientAttachPhotos --> clientSubmitPost
+    clientSubmitPost -."createPost(title)/attachPhotos(photos)/submitPost()".-> uiPublishPost
 
     uiPublishPost -."publishPost(postData, photos)".-> fork[" "]
     fork --> psValidatePost
