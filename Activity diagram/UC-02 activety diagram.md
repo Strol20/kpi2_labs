@@ -10,7 +10,7 @@ flowchart TD
         clientSubmitPost[Надіслати пост]
     end
 
-subgraph ForumUI[Інтерфейс]
+    subgraph ForumUI[Інтерфейс]
         uiPublishPost[Публікація поста]
         uiShowPost[Відображає пост] 
         uiShowErroPost[Відображає помилку публікації посту] 
@@ -24,6 +24,8 @@ subgraph ForumUI[Інтерфейс]
         psSendPhotoData[Надсилає метадані фото на збереження]
 
         psDeletePhost[Просить видалити пост]
+
+        psUploadPhoto{"Ще є незавантажені фото?"}
 
         psMarkPostPublished[Каже що пост опублікований]
         psPublishFailed[Повертає помилку публікацї]
@@ -43,29 +45,37 @@ subgraph ForumUI[Інтерфейс]
         issPhotoReturnUrl[Повертає посилання фото]
         issUploadError[Повертає повідомлення про помилку]
     end
-    subgraph PhotoRepository[Сервіс зберігання фото]
+    subgraph PhotoRepository[Репозиторій фото]
         photoPhotoSave[Зберігає фото]
         photoPhotoSaved[Повертає ід фото]
     end
 
-clientCreatePost --> clientAttachPhotos
+    clientCreatePost --> clientAttachPhotos
     clientAttachPhotos --> clientSubmitPost
     clientSubmitPost -- "publishPost"--> uiPublishPost
+
     uiPublishPost --> psValidatePost
-    psValidatePost --> psValidatePhotos
+    uiPublishPost --> psValidatePhotos
+    psValidatePost -->psSendPhost
     psValidatePhotos --> psSendPhost
+
     psSendPhost --> postRepoSave
+
     postRepoSave --> postRepoReturnId
     postRepoReturnId --> psSendPhoto
-    psSendPhoto --> issUploadOk
 
+    psSendPhoto --> issUploadOk
     issUploadOk -- "так" --> issPhotoSave 
     issPhotoSave --> issPhotoReturnUrl
-
     issPhotoReturnUrl --> psSendPhotoData
+
     psSendPhotoData --> photoPhotoSave
     photoPhotoSave --> photoPhotoSaved
-    photoPhotoSaved --> psMarkPostPublished
+    photoPhotoSaved --> psUploadPhoto
+
+    psUploadPhoto -- "так" --> psSendPhoto
+
+    psUploadPhoto -- "ні" --> psMarkPostPublished
     psMarkPostPublished --> postMarkPostPublished
     postMarkPostPublished --> phostPublished
     phostPublished --> uiShowPost
@@ -77,5 +87,6 @@ clientCreatePost --> clientAttachPhotos
     psDeletePhost --> phostDelete
     phostDelete-->psPublishFailed
     psPublishFailed --> uiShowErroPost
+    uiShowErroPost--> finish((Кінець))
 
 ```
