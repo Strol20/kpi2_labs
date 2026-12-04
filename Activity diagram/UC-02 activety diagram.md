@@ -66,8 +66,8 @@ flowchart TD
     join --> psSendPhost
 
     psSendPhost --"savePost(postData)"--> postRepoSave
-    postRepoSave --"postSaved(postId)"--> postRepoReturnId
-    postRepoReturnId --> psSendPhoto
+    postRepoSave --> postRepoReturnId
+    postRepoReturnId --"postSaved(postId)"--> psSendPhoto
 
     
     psSendPhoto --"uploadPhoto(photoFile)"--> issPhotoSave 
@@ -76,8 +76,8 @@ flowchart TD
     issPhotoReturnUrl --"returnImageUrl(imageUrl)" --> psSendPhotoData
 
     psSendPhotoData --"savePhoto(postId, imageUrl, uploaderId)"--> photoPhotoSave
-    photoPhotoSave --"photoSaved(photoId)"--> photoPhotoSaved
-    photoPhotoSaved --> psUploadPhoto
+    photoPhotoSave --> photoPhotoSaved
+    photoPhotoSaved --"photoSaved(photoId)"--> psUploadPhoto
 
     psUploadPhoto --"так"--> psSendPhoto
 
