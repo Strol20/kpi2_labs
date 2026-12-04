@@ -69,10 +69,11 @@ flowchart TD
     postRepoSave --"postSaved(postId)"--> postRepoReturnId
     postRepoReturnId --> psSendPhoto
 
-    psSendPhoto --"uploadPhoto(photoFile)"--> issUploadOk
-    issUploadOk --"так"--> issPhotoSave 
-    issPhotoSave --"returnImageUrl(imageUrl)"--> issPhotoReturnUrl
-    issPhotoReturnUrl --> psSendPhotoData
+    
+    psSendPhoto --"uploadPhoto(photoFile)"--> issPhotoSave 
+    issPhotoSave  --> issUploadOk
+    issUploadOk --"так" --> issPhotoReturnUrl
+    issPhotoReturnUrl --"returnImageUrl(imageUrl)" --> psSendPhotoData
 
     psSendPhotoData --"savePhoto(postId, imageUrl, uploaderId)"--> photoPhotoSave
     photoPhotoSave --"photoSaved(photoId)"--> photoPhotoSaved
