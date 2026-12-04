@@ -2,11 +2,12 @@
 
 flowchart TD
 
-
     subgraph Client[Клієнт]
         clientCreatePost[Створити пост]
         clientAttachPhotos[Прикріпити Фото]
         clientSubmitPost[Надіслати пост]
+        clientShowPost[Переглядає пост із фото]
+        clientShowError[Бачить помилку публікації]
     end
 
     subgraph ForumUI[Інтерфейс]
@@ -27,7 +28,8 @@ flowchart TD
         psUploadPhoto{"Ще є незавантажені фото?"}
 
         psMarkPostPublished[Каже що пост опублікований]
-        psPublishFailed[Повертає помилку публікацї]
+        psReturnResult[Повертає результат публікації]
+        psPublishFailed[Повертає помилку публікації]
     end
 
     subgraph PostRepository[Репозиторій постів]
@@ -36,14 +38,16 @@ flowchart TD
         postMarkPostPublished[Маркерує публікацію опублікованою]
         phostPublished[Публікує пост]
         phostDelete[Видаляє пост]
-
+        postRepoDeleted[Підтвердження видалення]
     end
+
     subgraph ImageStorageService[Сервіс зберігання фото]
         issPhotoSave[Зберігає фото]
         issUploadOk{"Завантаження успішне?"}
         issPhotoReturnUrl[Повертає посилання фото]
         issUploadError[Повертає повідомлення про помилку]
     end
+
     subgraph PhotoRepository[Репозиторій фото]
         photoPhotoSave[Зберігає фото]
         photoPhotoSaved[Повертає ід фото]
