@@ -54,44 +54,46 @@ flowchart TD
     end
 
     star((Початок)) --> clientCreatePost
-    clientCreatePost --"createPost"--> clientAttachPhotos
-    clientAttachPhotos --"attachPhotos"--> clientSubmitPost
-    clientSubmitPost -- "submitPost"--> uiPublishPost
+    clientCreatePost --"createPost(title)"--> clientAttachPhotos
+    clientAttachPhotos --"attachPhotos(photos)"--> clientSubmitPost
+    clientSubmitPost --"submitPost()"--> uiPublishPost
 
-    uiPublishPost --"publishPost"-->fork[" "]
+    uiPublishPost --"publishPost(postData, photos)"--> fork[" "]
     fork --> psValidatePost
     fork --> psValidatePhotos
-    psValidatePost --"validatePost" -->join[" "]
-    psValidatePhotos -- "validatePhotos"--> join
-    join--> psSendPhost
+    psValidatePost --"validatePost(postData)"--> join[" "]
+    psValidatePhotos --"validatePhotos(photos)"--> join
+    join --> psSendPhost
 
-    psSendPhost --"savePost"--> postRepoSave
-    postRepoSave --> postRepoReturnId
+    psSendPhost --"savePost(postData)"--> postRepoSave
+    postRepoSave --"postSaved(postId)"--> postRepoReturnId
     postRepoReturnId --> psSendPhoto
 
-    psSendPhoto --> issUploadOk
-    issUploadOk -- "так" --> issPhotoSave 
-    issPhotoSave --> issPhotoReturnUrl
+    psSendPhoto --"uploadPhoto(photoFile)"--> issUploadOk
+    issUploadOk --"так"--> issPhotoSave 
+    issPhotoSave --"returnImageUrl(imageUrl)"--> issPhotoReturnUrl
     issPhotoReturnUrl --> psSendPhotoData
 
-    psSendPhotoData --> photoPhotoSave
-    photoPhotoSave --> photoPhotoSaved
+    psSendPhotoData --"savePhoto(postId, imageUrl, uploaderId)"--> photoPhotoSave
+    photoPhotoSave --"photoSaved(photoId)"--> photoPhotoSaved
     photoPhotoSaved --> psUploadPhoto
 
-    psUploadPhoto -- "так" --> psSendPhoto
+    psUploadPhoto --"так"--> psSendPhoto
 
-    psUploadPhoto -- "ні" --> psMarkPostPublished
-    psMarkPostPublished --> postMarkPostPublished
-    postMarkPostPublished --> phostPublished
-    phostPublished --> uiShowPost
-    uiShowPost --> finish((Кінець))
+    psUploadPhoto --"ні"--> psMarkPostPublished
+    psMarkPostPublished --"markPostPublished(postId)"--> postMarkPostPublished
+    postMarkPostPublished --"postPublished(postId)"--> phostPublished
+    phostPublished --> psReturnResult
+    psReturnResult --"publicationResult(postId)"--> uiShowPost
+    uiShowPost --"showPostWithPhotos(postId)"--> clientShowPost
+    clientShowPost --> finish((Кінець))
 
-
-    issUploadOk -- "ні" --> issUploadError
-    issUploadError --> psDeletePhost
-    psDeletePhost --> phostDelete
-    phostDelete-->psPublishFailed
-    psPublishFailed --> uiShowErroPost
-    uiShowErroPost--> finish((Кінець))
-
+    issUploadOk --"ні"--> issUploadError
+    issUploadError --"uploadFailed(error)"--> psDeletePhost
+    psDeletePhost --"deletePost(postId)"--> phostDelete
+    phostDelete --"postDeleted(postId)"--> postRepoDeleted
+    postRepoDeleted --> psPublishFailed
+    psPublishFailed --"publishFailed(error)"--> uiShowErroPost
+    uiShowErroPost --"showPhotoError(error)"--> clientShowError
+    clientShowError --> finish((Кінець))
 ```
