@@ -3,16 +3,20 @@ title Форум фотографів: компонентна модель (UML 
 top to bottom direction
 skinparam componentStyle uml2
 skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 50
+skinparam ranksep 70
 
 actor "Фотограф / користувач" as User
 
-rectangle "Форум фотографів «system»" as System {
+rectangle "Форум фотографів" as System <<system>> {
 
-  package "Presentation" {
-    component "ForumUI" as UI {
-      portout "HTTPS out" as uiImgOut
-    }
+  component "ForumUI (Web)" as UI <<presentation>> {
+    portout "HTTPS out" as uiImgOut
   }
+
+
+  interface "IForumApi" as IForumApi
 
   component "Backend" as Backend {
     portin "HTTP in" as httpIn
@@ -22,70 +26,84 @@ rectangle "Форум фотографів «system»" as System {
     component "Forum API" as API
 
     package "Services" {
-      component "PostService" as PostS
       component "CommentService" as CommentS
       component "PostSearchService" as SearchS
       component "TagService" as TagS
+      component "PostService" as PostS
     }
 
     package "Data Access" {
-      component "PostRepository" as PostR
-      component "PhotoRepository" as PhotoR
       component "CommentRepository" as CommentR
-      component "PostTagRepository" as LinkR
+      component "PostRepository" as PostR
       component "TagRepository" as TagR
+      component "PostTagRepository" as LinkR
+      component "PhotoRepository" as PhotoR
     }
   }
 
   database "Forum DB" as DB
 }
 
-component "ImageStorageService" <<external>> as Img
-
-interface "IForumApi" as IForumApi
-interface "IImageUpload" as IImageUpload
+' Зовнішні інтерфейси та сховище зображень
 interface "IImageAccess" as IImageAccess
+interface "IImageUpload" as IImageUpload
+component "ImageStorageService" as Img <<external>>
 
-User --> UI
+' PostService крайній праворуч: поруч із портом Image out і з TagService.
+CommentS -[hidden]right-> SearchS
+SearchS -[hidden]right-> TagS
+TagS -[hidden]right-> PostS
 
-' --- Межа UI
-UI --( IForumApi
-IForumApi -- httpIn
-httpIn --> API
+CommentR -[hidden]right-> PostR
+PostR -[hidden]right-> TagR
+TagR -[hidden]right-> LinkR
+LinkR -[hidden]right-> PhotoR
 
-' --- Внутрішні залежності backend
-API ..> PostS
-API ..> CommentS
-API ..> SearchS
+sqlOut -[hidden]right-> imgOut
+IImageAccess -[hidden]down-> IImageUpload
 
-PostS ..> TagS
-PostS ..> PostR
-PostS ..> PhotoR
-PostS ..> LinkR
+' --- User -> UI -> Backend -> DB
+User -down-> UI
+UI -down-( IForumApi
+IForumApi -down- httpIn
+httpIn -down-> API
 
-CommentS ..> PostR
-CommentS ..> CommentR
+' --- Forum API -> Services
+API .down.> CommentS
+API .down.> SearchS
+API .down.> PostS
 
-SearchS ..> PostR
-SearchS ..> TagR
-SearchS ..> LinkR
+' --- Services -> Data Access та TagService 
+CommentS .down.> CommentR
+CommentS .down.> PostR
 
-TagS ..> TagR
+SearchS .down.> PostR
+SearchS .down.> TagR
+SearchS .down.> LinkR
+
+TagS .down.> TagR
+
+PostS .down.> PostR
+PostS .down.> LinkR
+PostS .down.> PhotoR
+
+
+PostS .left.> TagS
 
 ' --- Вихід за межі backend
-PostR ..> sqlOut
-PhotoR ..> sqlOut
-CommentR ..> sqlOut
-LinkR ..> sqlOut
-TagR ..> sqlOut
-sqlOut --> DB : SQL
+CommentR .down.> sqlOut
+PostR .down.> sqlOut
+TagR .down.> sqlOut
+LinkR .down.> sqlOut
+PhotoR .down.> sqlOut
+sqlOut -down-> DB : SQL
 
 ' --- Вихід до зовнішнього сховища зображень
-PostS ..> imgOut
-imgOut --( IImageUpload
-IImageUpload -- Img
+PostS .right.> imgOut
+imgOut -right-( IImageUpload
+IImageUpload -right- Img
 
-uiImgOut --( IImageAccess
-IImageAccess -- Img
+uiImgOut -right-( IImageAccess
+IImageAccess -down- Img
 
 @enduml
