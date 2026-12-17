@@ -8,17 +8,17 @@
 
 | Компонент | Шар | Операції | Потреби |
 |---|---|---|---|
-| ForumUI | UI | вебінтерфейс для користувача | IForumApi, IImageAccess |
-| Forum API | API | IForumApi (фасад операцій трьох сервісів) | IPostService, IPostSearch, ICommentService |
-| PostService | Сервіси | IPostService: publishPost, getPost | IPostRepository, IPhotoRepository, IPostTagRepository, ITagService, IImageUpload |
-| PostSearchService | Сервіси | IPostSearch: findPostsByTag | ITagRepository, IPostTagRepository, IPostRepository |
-| CommentService | Сервіси | ICommentService: addComment, getComments | ICommentRepository, IPostRepository |
-| TagService | Сервіси | ITagService: getOrCreateTag | ITagRepository |
-| PostRepository | Data Access | IPostRepository: savePost, findPostById, findPublishedPostsByIds, markPostPublished, deletePost | SQL |
-| PhotoRepository | Data Access | IPhotoRepository: savePhoto, findPhotosByPostId | SQL |
-| CommentRepository | Data Access | ICommentRepository: saveComment, findCommentsByPostId | SQL |
-| TagRepository | Data Access | ITagRepository: findTagByName, saveTag | SQL |
-| PostTagRepository | Data Access | IPostTagRepository: linkTagToPost, findPostIdsByTagId | SQL |
+| ForumUI | UI | вебінтерфейс для користувача | IForumApi, IImageAccess (порт HTTPS out) |
+| Forum API | API | IForumApi (порт HTTP in): фасад операцій трьох сервісів | PostService, PostSearchService, CommentService |
+| PostService | Сервіси | publishPost, getPost | PostRepository, PhotoRepository, PostTagRepository, TagService, IImageUpload (порт Image out) |
+| PostSearchService | Сервіси | findPostsByTag | TagRepository, PostTagRepository, PostRepository |
+| CommentService | Сервіси | addComment, getComments | CommentRepository, PostRepository |
+| TagService | Сервіси | getOrCreateTag | TagRepository |
+| PostRepository | Data Access | savePost, findPostById, findPublishedPostsByIds, markPostPublished, deletePost | SQL (порт SQL out) |
+| PhotoRepository | Data Access | savePhoto, findPhotosByPostId | SQL (порт SQL out) |
+| CommentRepository | Data Access | saveComment, findCommentsByPostId | SQL (порт SQL out) |
+| TagRepository | Data Access | findTagByName, saveTag | SQL (порт SQL out) |
+| PostTagRepository | Data Access | linkTagToPost, findPostIdsByTagId | SQL (порт SQL out) |
 | Forum DB | БД | SQL | - |
 
 ## Зовнішні інтеграції
