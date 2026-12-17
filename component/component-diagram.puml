@@ -1,0 +1,91 @@
+@startuml component-diagram
+title Форум фотографів: компонентна модель (UML component)
+top to bottom direction
+skinparam componentStyle uml2
+skinparam shadowing false
+
+actor "Фотограф / користувач" as User
+
+rectangle "Форум фотографів «system»" as System {
+
+  package "Presentation" {
+    component "ForumUI" as UI {
+      portout "HTTPS out" as uiImgOut
+    }
+  }
+
+  component "Backend" as Backend {
+    portin "HTTP in" as httpIn
+    portout "SQL out" as sqlOut
+    portout "Image out" as imgOut
+
+    component "Forum API" as API
+
+    package "Services" {
+      component "PostService" as PostS
+      component "CommentService" as CommentS
+      component "PostSearchService" as SearchS
+      component "TagService" as TagS
+    }
+
+    package "Data Access" {
+      component "PostRepository" as PostR
+      component "PhotoRepository" as PhotoR
+      component "CommentRepository" as CommentR
+      component "PostTagRepository" as LinkR
+      component "TagRepository" as TagR
+    }
+  }
+
+  database "Forum DB" as DB
+}
+
+component "ImageStorageService" <<external>> as Img
+
+interface "IForumApi" as IForumApi
+interface "IImageUpload" as IImageUpload
+interface "IImageAccess" as IImageAccess
+
+User --> UI
+
+' --- Межа UI
+UI --( IForumApi
+IForumApi -- httpIn
+httpIn --> API
+
+' --- Внутрішні залежності backend
+API ..> PostS
+API ..> CommentS
+API ..> SearchS
+
+PostS ..> TagS
+PostS ..> PostR
+PostS ..> PhotoR
+PostS ..> LinkR
+
+CommentS ..> PostR
+CommentS ..> CommentR
+
+SearchS ..> PostR
+SearchS ..> TagR
+SearchS ..> LinkR
+
+TagS ..> TagR
+
+' --- Вихід за межі backend
+PostR ..> sqlOut
+PhotoR ..> sqlOut
+CommentR ..> sqlOut
+LinkR ..> sqlOut
+TagR ..> sqlOut
+sqlOut --> DB : SQL
+
+' --- Вихід до зовнішнього сховища зображень
+PostS ..> imgOut
+imgOut --( IImageUpload
+IImageUpload -- Img
+
+uiImgOut --( IImageAccess
+IImageAccess -- Img
+
+@enduml
